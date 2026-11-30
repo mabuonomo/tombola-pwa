@@ -161,7 +161,7 @@ export function GameBoard({
               <button
                 type="button"
                 onClick={onOpenShareQr}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.1] bg-white/[0.05] px-2.5 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.1] active:scale-95"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-white/[0.1] bg-white/[0.05] px-2.5 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.1] active:scale-95"
               >
                 <QrIcon className="h-3.5 w-3.5 text-zinc-300" />
                 Condividi QR
@@ -169,7 +169,7 @@ export function GameBoard({
               <button
                 type="button"
                 onClick={() => setRulesOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.1] bg-white/[0.05] px-2.5 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.1] active:scale-95"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-white/[0.1] bg-white/[0.05] px-2.5 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.1] active:scale-95"
               >
                 <SlidersIcon className="h-3.5 w-3.5 text-zinc-300" />
                 Regole
@@ -177,7 +177,7 @@ export function GameBoard({
               <button
                 type="button"
                 onClick={() => setNewGameOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/35 bg-rose-500/12 px-2.5 py-1.5 text-xs font-bold text-rose-300 transition hover:bg-rose-500/20 active:scale-95"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-rose-500/35 bg-rose-500/12 px-2.5 py-1.5 text-xs font-bold text-rose-300 transition hover:bg-rose-500/20 active:scale-95"
               >
                 <RefreshIcon className="h-3.5 w-3.5" />
                 Nuova Partita
@@ -189,9 +189,9 @@ export function GameBoard({
           <div
             role="group"
             aria-label="Premi già usciti"
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex w-full flex-nowrap items-center gap-1 rounded-2xl border border-white/[0.07] bg-white/[0.03] p-1 sm:inline-flex sm:w-auto sm:gap-1.5 sm:border-0 sm:bg-transparent sm:p-0"
           >
-            <span className="mr-0.5 text-[11px] font-semibold tracking-wide text-zinc-500">
+            <span className="mr-0.5 hidden text-[11px] font-semibold tracking-wide text-zinc-500 sm:inline">
               Premi:
             </span>
             {PRIZE_DEFINITIONS.map((def) => {
@@ -204,12 +204,12 @@ export function GameBoard({
                   type="button"
                   aria-pressed={claim.claimed}
                   onClick={() => onToggleManualPrize(def.type)}
-                  className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold transition active:scale-95 ${
+                  className={`inline-flex min-h-9 min-w-0 flex-auto items-center justify-center whitespace-nowrap rounded-xl border px-1.5 py-1 text-[11px] font-bold transition active:scale-95 sm:min-h-8 sm:flex-none sm:rounded-full sm:px-3 sm:text-xs ${
                     isSelf
                       ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.2)]'
                       : isManual
                         ? 'border-white/[0.06] bg-white/[0.03] text-zinc-500 line-through'
-                        : 'border-white/[0.1] bg-white/[0.05] text-zinc-200 hover:border-rose-400/50 hover:bg-white/[0.09]'
+                        : 'border-white/[0.08] bg-white/[0.05] text-zinc-200 hover:border-rose-400/50 hover:bg-white/[0.09]'
                   }`}
                 >
                   {def.label}
