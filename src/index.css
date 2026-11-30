@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+:root {
+  --target-size: 24px;
+  --keypad-bar-height: 15.5rem;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+html {
+  scroll-padding-bottom: calc(var(--keypad-bar-height) + env(safe-area-inset-bottom, 0px));
+}
+
+body {
+  overflow-wrap: break-word;
+}
+
+:where(a, code) {
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+:where(
+    button,
+    select,
+    textarea,
+    input:not([type="checkbox"], [type="radio"]),
+    [role="button"]
+  ) {
+  min-block-size: var(--target-size);
+  min-inline-size: var(--target-size);
+}
+
+/* Prevent scroll chaining beneath modal <dialog> without locking html/body overflow */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-block-size: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  max-inline-size: calc(100vw - 1.5rem);
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(28 25 23 / 0.68);
+  backdrop-filter: blur(2px);
+}
+
+img,
+video {
+  max-inline-size: 100%;
+  block-size: auto;
+}
