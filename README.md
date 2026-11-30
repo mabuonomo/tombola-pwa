@@ -80,6 +80,11 @@ Avvio in modalità sviluppo (porta `5173`):
 docker compose up
 ```
 
+> 💡 Se hai appena aggiornato le dipendenze (es. `onnxruntime-web`), ricrea il volume `/app/node_modules` con:
+> ```bash
+> docker compose up --build -V
+> ```
+
 Avvio della build statica servita con Nginx (porta `4173`):
 
 ```bash
