@@ -76,7 +76,7 @@ export function ModalDialog({
         }
         pressedOutsideRef.current = false;
       }}
-      className={`rounded-2xl border border-stone-200 bg-[#FAF6EF] p-0 text-[#1C1917] shadow-2xl ${className}`}
+      className={`rounded-3xl border border-white/[0.1] bg-[#151822] p-0 text-zinc-100 shadow-[0_24px_80px_rgba(0,0,0,0.75)] ${className}`}
     >
       {open ? children : null}
     </dialog>

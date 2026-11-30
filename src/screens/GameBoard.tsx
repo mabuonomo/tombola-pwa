@@ -1,4 +1,16 @@
 import { useId, useMemo, useState } from 'react';
+import {
+  CameraIcon,
+  CheckIcon,
+  EditIcon,
+  FlameIcon,
+  PencilIcon,
+  QrIcon,
+  RefreshIcon,
+  SlidersIcon,
+  SparkleIcon,
+  TrashIcon,
+} from '../components/Icons.tsx';
 import { Keypad } from '../components/Keypad.tsx';
 import { ModalDialog } from '../components/ModalDialog.tsx';
 import {
@@ -81,7 +93,10 @@ export function GameBoard({
   const [renameDraft, setRenameDraft] = useState('');
 
   const drawnSet = useMemo(() => new Set(game.drawnNumbers), [game.drawnNumbers]);
-  const hotSet = useMemo(() => new Set(evaluation.hotNumbers.map((h) => h.number)), [evaluation.hotNumbers]);
+  const hotSet = useMemo(
+    () => new Set(evaluation.hotNumbers.map((h) => h.number)),
+    [evaluation.hotNumbers],
+  );
 
   const orderedCards = useMemo(() => {
     if (lockCardOrder) return cards;
@@ -106,31 +121,37 @@ export function GameBoard({
   }
 
   return (
-    <div className="min-h-dvh bg-[#FAF6EF] pb-72 text-[#1C1917]">
-      {/* Compact Sticky Header */}
+    <div className="app-ambient-bg min-h-dvh pb-72 text-zinc-100">
+      {/* Frosted Sticky Header */}
       <header
-        className="sticky top-0 z-20 border-b border-stone-200 bg-[#FAF6EF]/95 backdrop-blur-sm"
+        className="sticky top-0 z-20 border-b border-white/[0.07] bg-[#0B0D13]/80 backdrop-blur-2xl"
         style={{
-          paddingTop: 'max(0.6rem, env(safe-area-inset-top, 0px))',
-          paddingLeft: 'max(0.75rem, env(safe-area-inset-left, 0px))',
-          paddingRight: 'max(0.75rem, env(safe-area-inset-right, 0px))',
+          paddingTop: 'max(0.7rem, env(safe-area-inset-top, 0px))',
+          paddingLeft: 'max(0.85rem, env(safe-area-inset-left, 0px))',
+          paddingRight: 'max(0.85rem, env(safe-area-inset-right, 0px))',
         }}
       >
-        <div className="mx-auto flex max-w-2xl flex-col gap-2 pb-2.5">
+        <div className="mx-auto flex max-w-2xl flex-col gap-2.5 pb-3">
           <div className="toolbar flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#B91C1C] text-sm font-black text-white shadow-xs"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-b from-rose-500 to-rose-700 font-mono text-sm font-black text-white shadow-[0_6px_18px_rgba(225,29,72,0.42)] ring-1 ring-white/20"
               >
                 90
               </span>
               <div>
-                <h1 className="text-base font-black leading-tight text-[#1C1917]">
+                <h1 className="text-base font-extrabold tracking-tight text-zinc-50 sm:text-lg">
                   Tombola Segnaposto
                 </h1>
-                <p className="text-[11px] font-medium text-stone-600">
-                  {game.drawnNumbers.length}/90 estratti · {cards.length}{' '}
+                <p className="text-xs font-medium text-zinc-400">
+                  <span className="font-mono font-semibold text-zinc-200 tabular-nums">
+                    {game.drawnNumbers.length}/90
+                  </span>{' '}
+                  estratti ·{' '}
+                  <span className="font-mono font-semibold text-zinc-200 tabular-nums">
+                    {cards.length}
+                  </span>{' '}
                   {cards.length === 1 ? 'cartella' : 'cartelle'}
                 </p>
               </div>
@@ -140,34 +161,37 @@ export function GameBoard({
               <button
                 type="button"
                 onClick={onOpenShareQr}
-                className="rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-bold text-stone-800 hover:bg-stone-100"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.1] bg-white/[0.05] px-2.5 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.1] active:scale-95"
               >
+                <QrIcon className="h-3.5 w-3.5 text-zinc-300" />
                 Condividi QR
               </button>
               <button
                 type="button"
                 onClick={() => setRulesOpen(true)}
-                className="rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-bold text-stone-800 hover:bg-stone-100"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.1] bg-white/[0.05] px-2.5 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.1] active:scale-95"
               >
+                <SlidersIcon className="h-3.5 w-3.5 text-zinc-300" />
                 Regole
               </button>
               <button
                 type="button"
                 onClick={() => setNewGameOpen(true)}
-                className="rounded-xl border border-red-300 bg-red-50 px-2.5 py-1.5 text-xs font-bold text-[#B91C1C] hover:bg-red-100"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/35 bg-rose-500/12 px-2.5 py-1.5 text-xs font-bold text-rose-300 transition hover:bg-rose-500/20 active:scale-95"
               >
+                <RefreshIcon className="h-3.5 w-3.5" />
                 Nuova Partita
               </button>
             </div>
           </div>
 
-          {/* Prize toggles (already claimed by others vs won by user) */}
+          {/* Prize toggles */}
           <div
             role="group"
             aria-label="Premi già usciti"
             className="flex flex-wrap items-center gap-1.5"
           >
-            <span className="text-[11px] font-bold uppercase tracking-wide text-stone-500">
+            <span className="mr-0.5 text-[11px] font-semibold tracking-wide text-zinc-500">
               Premi:
             </span>
             {PRIZE_DEFINITIONS.map((def) => {
@@ -180,12 +204,12 @@ export function GameBoard({
                   type="button"
                   aria-pressed={claim.claimed}
                   onClick={() => onToggleManualPrize(def.type)}
-                  className={`rounded-full border px-2.5 py-1 text-xs font-bold transition ${
+                  className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold transition active:scale-95 ${
                     isSelf
-                      ? 'border-emerald-600 bg-emerald-600 text-white'
+                      ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.2)]'
                       : isManual
-                        ? 'border-stone-500 bg-stone-700 text-white line-through'
-                        : 'border-stone-300 bg-white text-stone-800 hover:border-[#B91C1C]'
+                        ? 'border-white/[0.06] bg-white/[0.03] text-zinc-500 line-through'
+                        : 'border-white/[0.1] bg-white/[0.05] text-zinc-200 hover:border-rose-400/50 hover:bg-white/[0.09]'
                   }`}
                 >
                   {def.label}
@@ -198,41 +222,46 @@ export function GameBoard({
           {/* Radar Numeri Caldi */}
           <div
             aria-live="polite"
-            className={`rounded-xl border px-3 py-2 text-xs ${
+            className={`rounded-2xl border px-3.5 py-2.5 text-xs transition ${
               evaluation.hotNumbers.length > 0
-                ? 'border-amber-300 bg-amber-50 text-amber-950'
-                : 'border-stone-200 bg-white text-stone-700'
+                ? 'border-amber-400/35 bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-transparent text-amber-100 shadow-[0_6px_22px_rgba(245,158,11,0.12)]'
+                : 'border-white/[0.07] bg-white/[0.03] text-zinc-400'
             }`}
           >
             {cards.length === 0 ? (
               <span>Aggiungi le tue cartelle per attivare il Radar Numeri Caldi.</span>
             ) : evaluation.nextActivePrize === null ? (
-              <span className="font-bold text-emerald-800">
-                Tutti i premi della partita sono stati assegnati!
+              <span className="font-bold text-emerald-300">
+                Tutti i premi della partita sono stati assegnati.
               </span>
             ) : evaluation.hotNumbers.length > 0 ? (
-              <div className="flex flex-col gap-0.5">
-                <span className="font-extrabold uppercase tracking-wide text-amber-900">
-                  Radar Numeri Caldi (-1 da {PRIZE_LABEL[evaluation.nextActivePrize]}):
-                </span>
-                <span className="font-semibold">
-                  {evaluation.hotNumbers
-                    .slice(0, 4)
-                    .map(
-                      (h) =>
-                        `Ti serve il ${h.number} su ${h.cardLabel} per ${PRIZE_LABEL[h.prize]}`,
-                    )
-                    .join(' · ')}
-                  {evaluation.hotNumbers.length > 4
-                    ? ` (+${evaluation.hotNumbers.length - 4} altri)`
-                    : ''}
-                </span>
+              <div className="flex items-start gap-2">
+                <FlameIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+                    Radar Numeri Caldi (-1 da {PRIZE_LABEL[evaluation.nextActivePrize]}):
+                  </span>
+                  <span className="font-medium text-amber-50">
+                    {evaluation.hotNumbers
+                      .slice(0, 4)
+                      .map(
+                        (h) =>
+                          `Ti serve il ${h.number} su ${h.cardLabel} per ${PRIZE_LABEL[h.prize]}`,
+                      )
+                      .join(' · ')}
+                    {evaluation.hotNumbers.length > 4
+                      ? ` (+${evaluation.hotNumbers.length - 4} altri)`
+                      : ''}
+                  </span>
+                </div>
               </div>
             ) : (
               <span>
                 Prossimo premio in palio:{' '}
-                <strong>{PRIZE_LABEL[evaluation.nextActivePrize]}</strong> — nessun numero a -1 al
-                momento.
+                <strong className="font-bold text-zinc-200">
+                  {PRIZE_LABEL[evaluation.nextActivePrize]}
+                </strong>{' '}
+                — nessun numero a -1 al momento.
               </span>
             )}
           </div>
@@ -240,11 +269,11 @@ export function GameBoard({
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto flex max-w-2xl flex-col gap-4 px-3 pt-3">
+      <main className="mx-auto flex max-w-2xl flex-col gap-4 px-3.5 pt-4">
         {storageWarning && (
           <div
             role="status"
-            className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-950"
+            className="rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-200"
           >
             {storageWarning}
           </div>
@@ -254,44 +283,70 @@ export function GameBoard({
           <div
             role="status"
             aria-live="polite"
-            className="rounded-xl border border-[#B91C1C]/30 bg-red-50 px-3.5 py-2 text-center text-xs font-bold text-[#991B1B]"
+            className="rounded-2xl border border-rose-400/35 bg-rose-500/15 px-4 py-2.5 text-center text-xs font-bold text-rose-100 shadow-[0_8px_24px_rgba(225,29,72,0.2)]"
           >
             {toastMessage}
           </div>
         )}
 
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-extrabold uppercase tracking-wide text-stone-700">
+          <h2 className="text-xs font-bold uppercase tracking-widest text-zinc-400">
             Le tue cartelle
           </h2>
           <button
             type="button"
             onClick={onAddCard}
-            className="rounded-xl bg-[#B91C1C] px-3.5 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#991B1B]"
+            className="inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-b from-rose-500 to-rose-700 px-3.5 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(225,29,72,0.36)] transition hover:from-rose-400 hover:to-rose-600 active:scale-95"
           >
             + Aggiungi Cartella
           </button>
         </div>
 
         {orderedCards.length === 0 ? (
-          <section className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-stone-300 bg-white/80 px-5 py-10 text-center">
-            <p className="text-base font-extrabold text-[#1C1917]">
+          <section className="relative overflow-hidden rounded-3xl border border-white/[0.09] bg-[#151822]/90 px-6 py-10 text-center shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+            {/* Decorative mini 3x9 stylized preview */}
+            <div
+              aria-hidden="true"
+              className="mx-auto mb-5 grid w-48 grid-cols-9 gap-1 rounded-xl border border-white/[0.08] bg-[#0B0D13] p-2 opacity-80"
+            >
+              {[
+                1, null, 24, null, 47, null, 62, 74, null, null, 16, null, 33, null, 58, null,
+                81, 90, 9, null, 28, 39, null, 51, 69, null, null,
+              ].map((val, i) => (
+                <div
+                  key={i}
+                  className={`flex aspect-square items-center justify-center rounded-[4px] font-mono text-[8px] font-bold ${
+                    val === 47
+                      ? 'bg-amber-400 text-zinc-950'
+                      : val === 1 || val === 24
+                        ? 'bg-rose-600 text-white'
+                        : val
+                          ? 'bg-white/[0.1] text-zinc-300'
+                          : 'bg-white/[0.02]'
+                  }`}
+                >
+                  {val ?? ''}
+                </div>
+              ))}
+            </div>
+
+            <p className="text-xl font-extrabold tracking-tight text-zinc-50">
               Nessuna cartella inserita
             </p>
-            <p className="max-w-sm text-sm text-stone-600">
-              Inserisci le tue cartelle fisiche in 15 secondi con il mini-picker per decina. Poi
-              segnerai ogni numero una volta sola per tutte insieme.
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-zinc-400">
+              Scansiona le tue cartelle con la fotocamera OCR o inseriscile in 15 secondi con il
+              mini-picker per decina. Poi segnerai ogni numero una volta sola per tutte insieme.
             </p>
             <button
               type="button"
               onClick={onAddCard}
-              className="rounded-xl bg-[#B91C1C] px-5 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-[#991B1B]"
+              className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-b from-rose-500 to-rose-700 px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_8px_24px_rgba(225,29,72,0.4)] transition hover:from-rose-400 hover:to-rose-600 active:scale-[0.98]"
             >
-              + Inserisci la prima cartella
+              <CameraIcon className="h-4 w-4" />+ Inserisci la prima cartella
             </button>
           </section>
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3.5">
             {orderedCards.map((card) => {
               const progress = evaluation.cardProgress[card.id];
               const missing = progress?.missingForNextPrize;
@@ -300,19 +355,28 @@ export function GameBoard({
               return (
                 <article
                   key={card.id}
-                  className={`rounded-2xl border-2 bg-white p-3 shadow-xs transition ${
-                    isHotCard ? 'border-amber-400' : 'border-stone-200'
+                  className={`rounded-3xl border bg-[#151822]/95 p-3.5 transition sm:p-4 ${
+                    isHotCard
+                      ? 'border-amber-400/50 shadow-[0_14px_40px_rgba(245,158,11,0.12)]'
+                      : 'border-white/[0.08] shadow-[0_14px_36px_rgba(0,0,0,0.38)]'
                   }`}
+                  style={{
+                    boxShadow: isHotCard
+                      ? 'inset 0 1px 0 rgba(251,191,36,0.18), 0 14px 40px rgba(245,158,11,0.12)'
+                      : 'inset 0 1px 0 rgba(255,255,255,0.06), 0 14px 36px rgba(0,0,0,0.38)',
+                  }}
                 >
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-base font-extrabold text-[#1C1917]">{card.label}</h3>
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-base font-extrabold tracking-tight text-zinc-50">
+                        {card.label}
+                      </h3>
                       {progress && (
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                          className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-nums ${
                             isHotCard
-                              ? 'bg-amber-100 text-amber-900'
-                              : 'bg-stone-100 text-stone-700'
+                              ? 'border-amber-400/40 bg-amber-400/15 text-amber-300'
+                              : 'border-white/[0.08] bg-white/[0.05] text-zinc-300'
                           }`}
                         >
                           {progress.nextPrize && Number.isFinite(missing)
@@ -321,7 +385,8 @@ export function GameBoard({
                         </span>
                       )}
                       {card.hasPhoto && (
-                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
+                          <CheckIcon className="h-3 w-3" />
                           Foto OK
                         </span>
                       )}
@@ -331,35 +396,38 @@ export function GameBoard({
                       <button
                         type="button"
                         onClick={() => openRename(card)}
-                        className="rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+                        className="inline-flex items-center gap-1 rounded-xl border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-xs font-semibold text-zinc-300 transition hover:bg-white/[0.1] hover:text-zinc-100 active:scale-95"
                       >
+                        <PencilIcon />
                         Rinomina
                       </button>
                       <button
                         type="button"
                         onClick={() => onEditCard(card)}
-                        className="rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+                        className="inline-flex items-center gap-1 rounded-xl border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-xs font-semibold text-zinc-300 transition hover:bg-white/[0.1] hover:text-zinc-100 active:scale-95"
                       >
+                        <EditIcon />
                         Modifica celle
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteCard(card)}
-                        className="rounded-lg border border-red-200 bg-red-50 px-2 py-1 text-xs font-semibold text-red-800 hover:bg-red-100"
+                        className="inline-flex items-center gap-1 rounded-xl border border-rose-500/25 bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20 active:scale-95"
                       >
+                        <TrashIcon />
                         Elimina
                       </button>
                     </div>
                   </div>
 
-                  {/* 3x9 playable card grid */}
+                  {/* Recessed 3x9 playable card tray */}
                   <div
                     role="region"
                     aria-label={`Numeri ${card.label}`}
                     tabIndex={0}
-                    className="overflow-x-auto"
+                    className="overflow-x-auto rounded-2xl border border-white/[0.06] bg-[#0B0D13]/90 p-1.5"
                   >
-                    <div className="grid min-w-[290px] grid-cols-9 gap-1">
+                    <div className="grid min-w-[290px] grid-cols-9 gap-1.5">
                       {card.grid.map((row, rowIndex) =>
                         row.map((cell, colIndex) => {
                           if (cell === null) {
@@ -367,7 +435,7 @@ export function GameBoard({
                               <div
                                 key={`${rowIndex}-${colIndex}`}
                                 aria-hidden="true"
-                                className="aspect-square rounded-lg bg-[#FAF6EF]"
+                                className="aspect-square rounded-xl border border-white/[0.025] bg-white/[0.02]"
                               />
                             );
                           }
@@ -386,12 +454,12 @@ export function GameBoard({
                                   onDraw(cell);
                                 }
                               }}
-                              className={`flex aspect-square items-center justify-center rounded-lg border text-sm font-black transition sm:text-base ${
+                              className={`flex aspect-square items-center justify-center rounded-xl border font-mono text-sm font-extrabold tabular-nums transition sm:text-base ${
                                 isDrawn
-                                  ? 'border-[#B91C1C] bg-[#B91C1C] text-white shadow-inner'
+                                  ? 'border-rose-400/70 bg-gradient-to-b from-rose-500 to-rose-700 text-white shadow-[0_4px_14px_rgba(225,29,72,0.42)] active:scale-90'
                                   : isHotNumber
-                                    ? 'border-amber-400 bg-amber-50 text-amber-950 ring-1 ring-amber-300 hover:bg-amber-100'
-                                    : 'border-stone-300 bg-white text-[#1C1917] hover:border-[#B91C1C] hover:bg-red-50'
+                                    ? 'hot-pulse border-amber-400/70 bg-amber-400/18 text-amber-200 hover:bg-amber-400/28 active:scale-90'
+                                    : 'border-white/[0.1] bg-[#1A1F2E] text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-rose-400/50 hover:bg-rose-500/15 active:scale-90'
                               }`}
                             >
                               {cell}
@@ -418,26 +486,26 @@ export function GameBoard({
         lightDismiss
         className="w-full max-w-md"
       >
-        <div className="flex flex-col gap-4 p-5">
+        <div className="flex flex-col gap-3.5 p-5">
           <div className="flex items-center justify-between">
-            <h1 id={rulesTitleId} className="text-lg font-extrabold text-[#1C1917]">
+            <h1 id={rulesTitleId} className="text-lg font-extrabold tracking-tight text-zinc-100">
               Regole e Impostazioni
             </h1>
             <button
               type="button"
               onClick={() => setRulesOpen(false)}
-              className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm font-semibold text-stone-700 hover:bg-stone-100"
+              className="rounded-xl border border-white/[0.1] bg-white/[0.05] px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.1] active:scale-95"
             >
               Chiudi
             </button>
           </div>
 
-          <label className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-stone-200 bg-white p-3">
+          <label className="flex cursor-pointer items-start justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#0D1017] p-3.5">
             <div>
-              <span className="block text-sm font-bold text-[#1C1917]">
+              <span className="block text-sm font-bold text-zinc-100">
                 Stessa riga può vincere premi superiori
               </span>
-              <span className="block text-xs text-stone-600">
+              <span className="mt-0.5 block text-xs leading-relaxed text-zinc-400">
                 ON: Tombola classica (es. prima Ambo e poi Terna/Cinquina sulla stessa riga). OFF:
                 una riga già premiata passa solo a Tombola.
               </span>
@@ -446,16 +514,16 @@ export function GameBoard({
               type="checkbox"
               checked={game.allowSameRowUpgrade}
               onChange={onToggleAllowSameRowUpgrade}
-              className="mt-1 h-5 w-5 accent-[#B91C1C]"
+              className="mt-1 h-5 w-5 accent-rose-500"
             />
           </label>
 
-          <label className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-stone-200 bg-white p-3">
+          <label className="flex cursor-pointer items-start justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#0D1017] p-3.5">
             <div>
-              <span className="block text-sm font-bold text-[#1C1917]">
+              <span className="block text-sm font-bold text-zinc-100">
                 Suono avviso vincita
               </span>
-              <span className="block text-xs text-stone-600">
+              <span className="mt-0.5 block text-xs leading-relaxed text-zinc-400">
                 Riproduce un breve accordo locale quando scatta un premio.
               </span>
             </div>
@@ -463,16 +531,16 @@ export function GameBoard({
               type="checkbox"
               checked={soundEnabled}
               onChange={onToggleSound}
-              className="mt-1 h-5 w-5 accent-[#B91C1C]"
+              className="mt-1 h-5 w-5 accent-rose-500"
             />
           </label>
 
-          <label className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-stone-200 bg-white p-3">
+          <label className="flex cursor-pointer items-start justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#0D1017] p-3.5">
             <div>
-              <span className="block text-sm font-bold text-[#1C1917]">
+              <span className="block text-sm font-bold text-zinc-100">
                 Blocca ordine cartelle
               </span>
-              <span className="block text-xs text-stone-600">
+              <span className="mt-0.5 block text-xs leading-relaxed text-zinc-400">
                 Disattivo: porta automaticamente in cima le cartelle più vicine al prossimo premio.
               </span>
             </div>
@@ -480,15 +548,18 @@ export function GameBoard({
               type="checkbox"
               checked={lockCardOrder}
               onChange={onToggleLockCardOrder}
-              className="mt-1 h-5 w-5 accent-[#B91C1C]"
+              className="mt-1 h-5 w-5 accent-rose-500"
             />
           </label>
 
-          <div className="rounded-xl border border-stone-200 bg-white p-3 text-xs text-stone-700">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#0D1017] p-3.5 text-xs text-zinc-300">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="font-bold text-stone-900">Scanner OCR Offline (PaddleOCR)</p>
-                <p className="mt-0.5 text-stone-600">
+                <p className="flex items-center gap-1.5 text-sm font-bold text-zinc-100">
+                  <SparkleIcon className="h-4 w-4 text-rose-400" />
+                  Scanner OCR Offline (PaddleOCR)
+                </p>
+                <p className="mt-0.5 text-zinc-400">
                   {scannerStatus === 'ready'
                     ? 'Pronto offline (modello ~10 MB in cache locale).'
                     : scannerStatus === 'preparing'
@@ -499,12 +570,12 @@ export function GameBoard({
                 </p>
               </div>
               <span
-                className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                className={`rounded-full border px-2.5 py-1 text-[11px] font-bold ${
                   scannerStatus === 'ready'
-                    ? 'bg-emerald-100 text-emerald-900'
+                    ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
                     : scannerStatus === 'offline_unprepared'
-                      ? 'bg-amber-100 text-amber-900'
-                      : 'bg-stone-100 text-stone-700'
+                      ? 'border-amber-400/40 bg-amber-500/15 text-amber-200'
+                      : 'border-white/[0.1] bg-white/[0.05] text-zinc-300'
                 }`}
               >
                 {scannerStatus === 'ready'
@@ -518,7 +589,7 @@ export function GameBoard({
             </div>
 
             {scannerError && (
-              <p className="mt-2 rounded-lg bg-red-50 px-2.5 py-1.5 font-medium text-red-900">
+              <p className="mt-2 rounded-xl border border-rose-500/30 bg-rose-500/15 px-3 py-2 font-medium text-rose-200">
                 {scannerError}
               </p>
             )}
@@ -527,7 +598,7 @@ export function GameBoard({
               type="button"
               disabled={scannerStatus === 'preparing'}
               onClick={() => void onPrepareOfflineScanner()}
-              className="mt-2.5 w-full rounded-xl border border-stone-300 bg-[#FAF6EF] px-3 py-2 text-xs font-extrabold text-[#1C1917] hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-3 w-full rounded-xl border border-white/[0.12] bg-white/[0.06] px-3 py-2.5 text-xs font-extrabold text-zinc-100 transition hover:bg-white/[0.12] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {scannerStatus === 'ready'
                 ? 'Aggiorna / Verifica cache scanner offline'
@@ -547,19 +618,19 @@ export function GameBoard({
         className="w-full max-w-sm"
       >
         <div className="flex flex-col gap-3 p-5">
-          <h1 id={newGameTitleId} className="text-lg font-extrabold text-[#1C1917]">
+          <h1 id={newGameTitleId} className="text-lg font-extrabold text-zinc-100">
             Iniziare una Nuova Partita?
           </h1>
-          <p className="text-sm text-stone-700">
+          <p className="text-sm text-zinc-300">
             Azzera tutti i numeri estratti e i premi assegnati, mantenendo intatte le tue{' '}
-            <strong>{cards.length} cartelle</strong> salvate.
+            <strong className="text-white">{cards.length} cartelle</strong> salvate.
           </p>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               autoFocus
               onClick={() => setNewGameOpen(false)}
-              className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-bold text-stone-800 hover:bg-stone-100"
+              className="rounded-xl border border-white/[0.1] bg-white/[0.05] px-4 py-2 text-sm font-bold text-zinc-200 transition hover:bg-white/[0.1] active:scale-95"
             >
               Annulla
             </button>
@@ -569,7 +640,7 @@ export function GameBoard({
                 onNewGame();
                 setNewGameOpen(false);
               }}
-              className="rounded-xl bg-[#B91C1C] px-4 py-2 text-sm font-extrabold text-white hover:bg-[#991B1B]"
+              className="rounded-xl bg-gradient-to-b from-rose-500 to-rose-700 px-4 py-2 text-sm font-extrabold text-white shadow-[0_6px_18px_rgba(225,29,72,0.38)] transition hover:from-rose-400 hover:to-rose-600 active:scale-95"
             >
               Azzera partita
             </button>
@@ -577,7 +648,7 @@ export function GameBoard({
         </div>
       </ModalDialog>
 
-      {/* Confirm Remove Drawn Number (2nd tap protection) */}
+      {/* Confirm Remove Drawn Number */}
       <ModalDialog
         open={confirmRemoveNumber !== null}
         onClose={() => setConfirmRemoveNumber(null)}
@@ -586,10 +657,11 @@ export function GameBoard({
         className="w-full max-w-sm"
       >
         <div className="flex flex-col gap-3 p-5">
-          <h1 id={removeNumTitleId} className="text-lg font-extrabold text-[#1C1917]">
-            Rimuovere il numero {confirmRemoveNumber}?
+          <h1 id={removeNumTitleId} className="text-lg font-extrabold text-zinc-100">
+            Rimuovere il numero{' '}
+            <span className="font-mono text-rose-400">{confirmRemoveNumber}</span>?
           </h1>
-          <p className="text-sm text-stone-700">
+          <p className="text-sm text-zinc-300">
             Verrà tolto dagli estratti su tutte le cartelle e gli eventuali premi collegati saranno
             ricalcolati.
           </p>
@@ -598,7 +670,7 @@ export function GameBoard({
               type="button"
               autoFocus
               onClick={() => setConfirmRemoveNumber(null)}
-              className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-bold text-stone-800 hover:bg-stone-100"
+              className="rounded-xl border border-white/[0.1] bg-white/[0.05] px-4 py-2 text-sm font-bold text-zinc-200 transition hover:bg-white/[0.1] active:scale-95"
             >
               Annulla
             </button>
@@ -610,7 +682,7 @@ export function GameBoard({
                 }
                 setConfirmRemoveNumber(null);
               }}
-              className="rounded-xl bg-[#B91C1C] px-4 py-2 text-sm font-extrabold text-white hover:bg-[#991B1B]"
+              className="rounded-xl bg-gradient-to-b from-rose-500 to-rose-700 px-4 py-2 text-sm font-extrabold text-white shadow-[0_6px_18px_rgba(225,29,72,0.38)] transition hover:from-rose-400 hover:to-rose-600 active:scale-95"
             >
               Rimuovi numero
             </button>
@@ -626,10 +698,10 @@ export function GameBoard({
         className="w-full max-w-sm"
       >
         <div className="flex flex-col gap-3 p-5">
-          <h1 id={deleteCardTitleId} className="text-lg font-extrabold text-[#1C1917]">
+          <h1 id={deleteCardTitleId} className="text-lg font-extrabold text-zinc-100">
             Eliminare {confirmDeleteCard?.label}?
           </h1>
-          <p className="text-sm text-stone-700">
+          <p className="text-sm text-zinc-300">
             La cartella e la sua eventuale foto verranno rimosse dal dispositivo e i premi in corso
             verranno aggiornati.
           </p>
@@ -638,7 +710,7 @@ export function GameBoard({
               type="button"
               autoFocus
               onClick={() => setConfirmDeleteCard(null)}
-              className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-bold text-stone-800 hover:bg-stone-100"
+              className="rounded-xl border border-white/[0.1] bg-white/[0.05] px-4 py-2 text-sm font-bold text-zinc-200 transition hover:bg-white/[0.1] active:scale-95"
             >
               Annulla
             </button>
@@ -650,7 +722,7 @@ export function GameBoard({
                 }
                 setConfirmDeleteCard(null);
               }}
-              className="rounded-xl bg-[#B91C1C] px-4 py-2 text-sm font-extrabold text-white hover:bg-[#991B1B]"
+              className="rounded-xl bg-gradient-to-b from-rose-500 to-rose-700 px-4 py-2 text-sm font-extrabold text-white shadow-[0_6px_18px_rgba(225,29,72,0.38)] transition hover:from-rose-400 hover:to-rose-600 active:scale-95"
             >
               Elimina
             </button>
@@ -673,7 +745,7 @@ export function GameBoard({
           }}
           className="flex flex-col gap-3 p-5"
         >
-          <h1 id={renameCardTitleId} className="text-lg font-extrabold text-[#1C1917]">
+          <h1 id={renameCardTitleId} className="text-lg font-extrabold text-zinc-100">
             Rinomina {renamingCard?.label}
           </h1>
           <input
@@ -682,19 +754,19 @@ export function GameBoard({
             value={renameDraft}
             onChange={(e) => setRenameDraft(e.target.value)}
             maxLength={40}
-            className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-base font-semibold text-[#1C1917] focus:border-[#B91C1C] focus:outline-none"
+            className="w-full rounded-xl border border-white/[0.12] bg-[#0B0D13] px-3.5 py-2.5 text-base font-semibold text-zinc-100 focus:border-rose-400 focus:outline-none"
           />
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setRenamingCard(null)}
-              className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-bold text-stone-800 hover:bg-stone-100"
+              className="rounded-xl border border-white/[0.1] bg-white/[0.05] px-4 py-2 text-sm font-bold text-zinc-200 transition hover:bg-white/[0.1] active:scale-95"
             >
               Annulla
             </button>
             <button
               type="submit"
-              className="rounded-xl bg-[#B91C1C] px-4 py-2 text-sm font-extrabold text-white hover:bg-[#991B1B]"
+              className="rounded-xl bg-gradient-to-b from-rose-500 to-rose-700 px-4 py-2 text-sm font-extrabold text-white shadow-[0_6px_18px_rgba(225,29,72,0.38)] transition hover:from-rose-400 hover:to-rose-600 active:scale-95"
             >
               Salva nome
             </button>

@@ -101,7 +101,7 @@ export function CornerAdjuster({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-stone-700">
+        <p className="text-xs font-medium text-zinc-300">
           Trascina i 4 angoli sui bordi esterni della griglia 3×9 (escludi testate o disegni
           esterni).
         </p>
@@ -110,16 +110,16 @@ export function CornerAdjuster({
           onClick={() =>
             setCorners(DEFAULT_QUAD_CORNERS.map((pt) => ({ ...pt })) as QuadCorners)
           }
-          className="rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+          className="rounded-xl border border-white/[0.1] bg-white/[0.05] px-2.5 py-1 text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.1] active:scale-95"
         >
           Ripristina angoli
         </button>
       </div>
 
-      <div className="flex justify-center rounded-xl bg-stone-950 p-2">
+      <div className="flex justify-center rounded-2xl border border-white/[0.08] bg-[#0B0D13] p-2">
         <div
           ref={containerRef}
-          className="relative inline-block select-none overflow-hidden rounded-lg"
+          className="relative inline-block select-none overflow-hidden rounded-xl"
         >
           <img
             src={photoUrl}
@@ -212,14 +212,14 @@ export function CornerAdjuster({
           <button
             type="button"
             onClick={onRetakePhoto}
-            className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700 hover:bg-stone-100"
+            className="rounded-xl border border-white/[0.1] bg-white/[0.05] px-3 py-2 text-xs font-bold text-zinc-200 transition hover:bg-white/[0.1] active:scale-95"
           >
             Cambia foto
           </button>
           <button
             type="button"
             onClick={onUseManualOnly}
-            className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700 hover:bg-stone-100"
+            className="rounded-xl border border-white/[0.1] bg-white/[0.05] px-3 py-2 text-xs font-bold text-zinc-200 transition hover:bg-white/[0.1] active:scale-95"
           >
             Usa solo foto (manuale)
           </button>
@@ -227,7 +227,7 @@ export function CornerAdjuster({
         <button
           type="button"
           onClick={() => onConfirmScan(corners)}
-          className="rounded-xl bg-[#B91C1C] px-4 py-2.5 text-sm font-extrabold text-white shadow-sm hover:bg-[#991B1B]"
+          className="rounded-2xl bg-gradient-to-b from-rose-500 to-rose-700 px-4 py-2.5 text-sm font-extrabold text-white shadow-[0_6px_20px_rgba(225,29,72,0.38)] transition hover:from-rose-400 hover:to-rose-600 active:scale-[0.98]"
         >
           Scansiona griglia (OCR)
         </button>

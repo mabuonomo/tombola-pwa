@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 :root {
   --target-size: 24px;
-  --keypad-bar-height: 15.5rem;
+  --keypad-bar-height: 16.5rem;
+  color-scheme: dark;
 }
 
 @media (pointer: coarse) {
@@ -12,11 +18,24 @@
 }
 
 html {
+  scroll-behavior: smooth;
   scroll-padding-bottom: calc(var(--keypad-bar-height) + env(safe-area-inset-bottom, 0px));
 }
 
 body {
   overflow-wrap: break-word;
+  font-family: var(--font-sans);
+  background-color: #0b0d13;
+  color: #f4f4f5;
+}
+
+/* Ambient midnight lounge backdrop with subtle warm radial lighting and micro-grain */
+.app-ambient-bg {
+  background-color: #0b0d13;
+  background-image:
+    radial-gradient(65% 45% at 50% -5%, rgb(225 29 72 / 0.14), transparent 70%),
+    radial-gradient(45% 35% at 95% 18%, rgb(245 158 11 / 0.08), transparent 72%),
+    radial-gradient(50% 40% at 5% 85%, rgb(225 29 72 / 0.07), transparent 75%);
 }
 
 :where(a, code) {
@@ -45,19 +64,55 @@ li {
   min-inline-size: var(--target-size);
 }
 
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hot-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgb(251 191 36 / 0.45), 0 0 14px rgb(245 158 11 / 0.22);
+  }
+  50% {
+    box-shadow: 0 0 0 2px rgb(251 191 36 / 0.7), 0 0 22px rgb(245 158 11 / 0.36);
+  }
+}
+
+.hot-pulse {
+  animation: hot-glow 2.4s ease-in-out infinite;
+}
+
 /* Prevent scroll chaining beneath modal <dialog> without locking html/body overflow */
 dialog:modal {
   overscroll-behavior: contain;
   margin: auto;
   max-block-size: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   max-inline-size: calc(100vw - 1.5rem);
+  animation: modal-enter 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgb(28 25 23 / 0.68);
-  backdrop-filter: blur(2px);
+  background: rgb(4 6 12 / 0.78);
+  backdrop-filter: blur(8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hot-pulse,
+  dialog:modal {
+    animation: none;
+  }
 }
 
 img,

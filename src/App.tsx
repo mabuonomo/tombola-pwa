@@ -274,7 +274,7 @@ export function App() {
 
   if (!loaded) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#FAF6EF] text-sm font-bold text-stone-600">
+      <div className="app-ambient-bg flex min-h-dvh items-center justify-center text-sm font-semibold text-zinc-400">
         Caricamento cartelle...
       </div>
     );

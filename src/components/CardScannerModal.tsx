@@ -203,9 +203,9 @@ export function CardScannerModal({
       labelledBy={titleId}
       className="w-full max-w-xl"
     >
-      <div className="flex flex-col gap-4 p-4 sm:p-5">
+      <div className="flex flex-col gap-4 p-5">
         <div className="flex items-center justify-between gap-2">
-          <h1 id={titleId} className="text-lg font-extrabold text-[#1C1917]">
+          <h1 id={titleId} className="text-lg font-extrabold tracking-tight text-zinc-100">
             Scansione Cartella 3×9
           </h1>
           <button
@@ -214,14 +214,14 @@ export function CardScannerModal({
               stopCamera();
               onClose();
             }}
-            className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm font-semibold text-stone-700 hover:bg-stone-100"
+            className="rounded-xl border border-white/[0.1] bg-white/[0.05] px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.1] active:scale-95"
           >
             Chiudi
           </button>
         </div>
 
         {scanError && (
-          <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">
+          <p className="rounded-2xl border border-amber-400/30 bg-amber-500/10 px-3.5 py-2.5 text-xs font-semibold text-amber-200">
             {scanError}
           </p>
         )}
@@ -229,7 +229,7 @@ export function CardScannerModal({
         {step === 'capture' && (
           <div className="flex flex-col gap-3">
             {cameraState !== 'unavailable' && (
-              <div className="relative overflow-hidden rounded-xl border border-stone-300 bg-black">
+              <div className="relative overflow-hidden rounded-2xl border border-white/[0.1] bg-black">
                 <video
                   ref={videoRef}
                   playsInline
@@ -241,9 +241,9 @@ export function CardScannerModal({
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 flex items-center justify-center p-5"
                 >
-                  <div className="grid aspect-[9/4] w-full max-w-md grid-cols-9 grid-rows-3 rounded-md border-2 border-amber-400 shadow-[0_0_0_9999px_rgba(0,0,0,0.42)]">
+                  <div className="grid aspect-[9/4] w-full max-w-md grid-cols-9 grid-rows-3 rounded-lg border-2 border-amber-400 shadow-[0_0_0_9999px_rgba(4,6,12,0.52)]">
                     {Array.from({ length: 27 }).map((_, idx) => (
-                      <div key={idx} className="border border-amber-300/45" />
+                      <div key={idx} className="border border-amber-300/40" />
                     ))}
                   </div>
                 </div>
@@ -251,7 +251,7 @@ export function CardScannerModal({
             )}
 
             {cameraHint && (
-              <p className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-medium text-stone-700">
+              <p className="rounded-2xl border border-white/[0.08] bg-[#0D1017] px-3.5 py-2.5 text-xs font-medium text-zinc-300">
                 {cameraHint}
               </p>
             )}
@@ -259,7 +259,7 @@ export function CardScannerModal({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor={fileInputId}
-                className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-bold text-[#1C1917] hover:bg-stone-100"
+                className="inline-flex cursor-pointer items-center justify-center rounded-2xl border border-white/[0.12] bg-white/[0.06] px-4 py-2.5 text-sm font-bold text-zinc-100 transition hover:bg-white/[0.12] active:scale-95"
               >
                 Carica / Scatta foto
               </label>
@@ -277,7 +277,7 @@ export function CardScannerModal({
                 <button
                   type="button"
                   onClick={() => void handleSnapFromCamera()}
-                  className="rounded-xl bg-[#B91C1C] px-5 py-2.5 text-sm font-extrabold text-white shadow-sm hover:bg-[#991B1B]"
+                  className="rounded-2xl bg-gradient-to-b from-rose-500 to-rose-700 px-5 py-2.5 text-sm font-extrabold text-white shadow-[0_6px_20px_rgba(225,29,72,0.38)] transition hover:from-rose-400 hover:to-rose-600 active:scale-[0.98]"
                 >
                   Scatta foto
                 </button>
@@ -299,10 +299,10 @@ export function CardScannerModal({
         )}
 
         {step === 'scanning' && (
-          <div className="flex flex-col items-center gap-3 rounded-xl border border-stone-200 bg-white px-5 py-10 text-center">
-            <div className="h-9 w-9 animate-spin rounded-full border-4 border-stone-200 border-t-[#B91C1C]" />
-            <p className="text-sm font-extrabold text-[#1C1917]">Lettura numeri in corso...</p>
-            <p className="text-xs text-stone-600">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-white/[0.08] bg-[#0D1017] px-5 py-10 text-center">
+            <div className="h-9 w-9 animate-spin rounded-full border-4 border-white/10 border-t-rose-500" />
+            <p className="text-sm font-extrabold text-zinc-100">Lettura numeri in corso...</p>
+            <p className="text-xs text-zinc-400">
               Riconoscimento locale in Web Worker (nessun dato inviato online).
             </p>
           </div>
