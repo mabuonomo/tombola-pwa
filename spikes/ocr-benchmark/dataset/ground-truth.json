@@ -1,0 +1,100 @@
+{
+  "cards": [
+    {
+      "id": "01a-fortuna",
+      "image": "01-tavola-3-cartelle.jpg",
+      "gridCols": 9,
+      "ignoredCols": [],
+      "corners": [[144, 265], [518, 260], [535, 349], [127, 353]],
+      "grid": [
+        [3, null, 22, null, 49, null, 63, 72, null],
+        [null, 18, null, 33, null, 50, null, 78, 85],
+        [9, null, 27, null, 41, null, 64, null, 87]
+      ]
+    },
+    {
+      "id": "01b-g185",
+      "image": "01-tavola-3-cartelle.jpg",
+      "gridCols": 9,
+      "ignoredCols": [],
+      "corners": [[115, 377], [541, 370], [570, 529], [75, 533]],
+      "grid": [
+        [null, 11, 26, null, 44, null, 64, null, 83],
+        [4, null, 28, null, 46, null, 69, 73, null],
+        [null, 12, null, 39, null, 53, null, 77, 88]
+      ]
+    },
+    {
+      "id": "01c-m213",
+      "image": "01-tavola-3-cartelle.jpg",
+      "gridCols": 9,
+      "ignoredCols": [],
+      "corners": [[65, 558], [579, 550], [630, 804], [0, 804]],
+      "grid": [
+        [null, 16, null, 30, null, 56, null, 72, 86],
+        [3, 17, null, null, 40, null, 65, null, 90],
+        [5, null, 21, 39, null, 51, null, 74, null]
+      ]
+    },
+    {
+      "id": "02-smorfia-12",
+      "image": "02-smorfia-12.jpg",
+      "gridCols": 9,
+      "ignoredCols": [],
+      "corners": [[125, 317], [681, 322], [698, 582], [108, 580]],
+      "grid": [
+        [null, 12, null, 39, 43, 59, null, 75, null],
+        [6, null, null, null, 42, 55, 60, null, 89],
+        [null, 15, 26, 34, null, null, 64, 76, null]
+      ]
+    },
+    {
+      "id": "03a-n37",
+      "image": "03-vintage-foglio.jpg",
+      "gridCols": 8,
+      "ignoredCols": [8],
+      "corners": [[64, 35], [358, 34], [358, 154], [64, 155]],
+      "grid": [
+        [1, null, 22, null, null, null, 61, 72, null],
+        [null, 17, null, 33, 49, null, 67, 73, null],
+        [8, 18, null, 35, null, 50, null, null, null]
+      ]
+    },
+    {
+      "id": "03b-n38",
+      "image": "03-vintage-foglio.jpg",
+      "gridCols": 8,
+      "ignoredCols": [8],
+      "corners": [[64, 167], [358, 165], [358, 286], [64, 288]],
+      "grid": [
+        [2, null, 23, 39, null, 51, null, 79, null],
+        [null, 10, 29, null, 40, null, null, 70, null],
+        [null, null, 20, 34, 43, null, 66, null, null]
+      ]
+    },
+    {
+      "id": "04-vintage-n35",
+      "image": "04-vintage-n35.jpg",
+      "gridCols": 9,
+      "ignoredCols": [],
+      "corners": [[139, 196], [903, 194], [902, 569], [139, 569]],
+      "grid": [
+        [null, null, 21, 36, null, 53, 62, null, 80],
+        [6, 13, null, 39, 44, null, null, 75, null],
+        [null, 18, 25, null, null, 59, 67, null, 84]
+      ]
+    },
+    {
+      "id": "05-illustrata-n1",
+      "image": "05-illustrata-n1.jpg",
+      "gridCols": 9,
+      "ignoredCols": [],
+      "corners": [[277, 419], [927, 346], [969, 668], [313, 748]],
+      "grid": [
+        [1, null, 23, null, 44, null, 61, null, 80],
+        [null, 16, null, 36, null, 59, 68, null, 89],
+        [null, null, 28, null, 49, 58, null, 71, 84]
+      ]
+    }
+  ]
+}

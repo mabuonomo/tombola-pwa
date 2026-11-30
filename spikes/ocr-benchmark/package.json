@@ -1,0 +1,14 @@
+{
+  "name": "tombola-ocr-spike",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench": "node run-benchmark.mjs",
+    "bench:browser": "node browser-bench.mjs"
+  },
+  "dependencies": {
+    "onnxruntime-web": "^1.21.0",
+    "sharp": "^0.33.5",
+    "tesseract.js": "^6.0.0"
+  }
+}
