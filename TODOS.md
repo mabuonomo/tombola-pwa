@@ -2,17 +2,19 @@
 
 ## Scanner OCR (Milestone 2)
 
-### Milestone 2 — Plug-in Mirino 3x9 + Web Worker OCR (dopo Spike 1)
+### Milestone 2 — Plug-in Mirino 3x9 + Web Worker OCR (Implementato)
 
-**What:** Implementare il plug-in scanner OCR offline (mirino live 3x9 + fallback upload con 4 maniglie d'angolo + Web Worker OCR) collegandolo a `src/scanner/types.ts`.
+**Status:** Implementato dopo **Spike 1** ([REPORT.md](spikes/ocr-benchmark/REPORT.md)), in cui `onnxruntime-web` + PaddleOCR `en_PP-OCRv4_rec` ha ottenuto **93.3% (196/210)** su 5 foto reali (8 cartelle, **0/94 falsi positivi**) contro 78.1–79.0% di `Tesseract.js`.
 
-**Why:** Porta l'inserimento cartella sotto i 15 secondi con pre-compilazione automatica e ritaglio cella sopra il mini-picker per le sole celle incerte.
+**Cosa è stato fatto:**
+- Mirino live 3×9 (`getUserMedia`) + fallback `<input type="file" capture="environment">` con regolazione prospettica a **4 maniglie d'angolo** su ogni scatto (`CornerAdjuster.tsx`).
+- Web Worker isolato (`src/scanner/ocr.worker.ts`) con runtime WASM caricato lazy da `/ocr/` (zero impatto sul bundle core <=200 KB) e `worker.terminate()` garantito a fine scansione.
+- Cache offline Workbox `CacheFirst` (`rangeRequests: true`, `statuses: [0, 200]`) + pulsante **"Prepara scanner offline"** con controllo `navigator.storage.estimate()`.
+- Ritaglio cella originale mostrato sopra il mini-picker (`DecadePicker.tsx`) e celle incerte evidenziate in giallo in `CardEditor.tsx`.
 
-**Context:** Rimandato da Milestone 1 (`D2=A`) in attesa dello Spike 1 su 10 foto reali serali (cartelle lucide e con disegni della Smorfia) per scegliere tra `onnxruntime-web` (PaddleOCR rec INT8) e `Tesseract.js` rispettando `asset <=15 MB` e `picco RAM worker <=25 MB`. Vincoli critici iOS emersi in eng review: (1) terminare il Web Worker (`worker.terminate()`) a fine scansione perché la memoria lineare WASM non si riduce su WebKit; (2) usare Workbox runtime `CacheFirst` con `rangeRequests: true`, `cacheableResponse: { statuses: [0, 200] }` e controllo `navigator.storage.estimate()` nel pulsante `"Prepara scanner offline"`; (3) abilitare le 4 maniglie d'angolo anche sullo scatto live `getUserMedia` (`R3-6`).
-
-**Effort:** M
-**Priority:** P2
-**Depends on:** Milestone 1 completata, Spike 1 (10 foto reali + test memoria su iPhone fisico)
+**Verifica residua su hardware reale:**
+- Testare 6 scansioni consecutive + `worker.terminate()` su iPhone fisico (Safari iOS) per confermare stabilità memoria senza reload del tab.
+- Valutare eventuale quantizzazione INT8 di `en_PP-OCRv4_rec_infer.onnx` (ridurrebbe gli asset da ~10.4 MB gzip a ~7–8 MB gzip).
 
 ## Post-Natale (v2)
 

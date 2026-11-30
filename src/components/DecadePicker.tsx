@@ -8,6 +8,7 @@ interface DecadePickerProps {
   colIndex: number;
   currentValue: number | null;
   usedNumbersOnCard: Set<number>;
+  cellCropUrl?: string;
   onSelect: (value: number | null) => void;
   onClose: () => void;
 }
@@ -20,6 +21,7 @@ export function DecadePicker({
   colIndex,
   currentValue,
   usedNumbersOnCard,
+  cellCropUrl,
   onSelect,
   onClose,
 }: DecadePickerProps) {
@@ -66,6 +68,17 @@ export function DecadePicker({
             Chiudi
           </button>
         </div>
+
+        {cellCropUrl && (
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2">
+            <span className="text-xs font-bold text-amber-950">Ritaglio foto originale</span>
+            <img
+              src={cellCropUrl}
+              alt={`Ritaglio cella R${rowIndex + 1} C${colIndex + 1}`}
+              className="h-14 w-auto max-w-[140px] rounded-md border border-stone-300 bg-white object-contain"
+            />
+          </div>
+        )}
 
         <div
           className={`grid gap-2 ${showAll ? 'max-h-72 grid-cols-6 overflow-y-auto pr-1' : 'grid-cols-4'}`}

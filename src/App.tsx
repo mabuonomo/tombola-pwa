@@ -16,6 +16,8 @@ import {
   type TriggeredPrize,
 } from './engine/types.ts';
 import { createWakeLockController, triggerPrizeFeedback } from './platform/wakeLock.ts';
+import { defaultScannerAdapter } from './scanner/paddleAdapter.ts';
+import type { ScannerStatus } from './scanner/types.ts';
 import { CardEditor, type CardEditorSavePayload } from './screens/CardEditor.tsx';
 import { GameBoard } from './screens/GameBoard.tsx';
 import { PrizeVerifyModal } from './screens/PrizeVerifyModal.tsx';
@@ -43,6 +45,11 @@ export function App() {
   const [shareQrOpen, setShareQrOpen] = useState(false);
   const [prizeQueue, setPrizeQueue] = useState<TriggeredPrize[]>([]);
   const [lastTriggerNumber, setLastTriggerNumber] = useState<number | null>(null);
+  const [scannerStatus, setScannerStatus] = useState<ScannerStatus>('idle');
+  const [scannerProgress, setScannerProgress] = useState<{ loaded: number; total: number } | null>(
+    null,
+  );
+  const [scannerError, setScannerError] = useState<string | null>(null);
 
   const wakeLockRef = useRef(createWakeLockController());
   const toastTimerRef = useRef<number | null>(null);
@@ -70,14 +77,46 @@ export function App() {
     });
 
     const controller = wakeLockRef.current;
+    const syncScannerStatus = () => {
+      void defaultScannerAdapter.getStatus().then((status) => {
+        if (active) setScannerStatus(status);
+      });
+    };
+    syncScannerStatus();
+    window.addEventListener('online', syncScannerStatus);
+    window.addEventListener('offline', syncScannerStatus);
+
     return () => {
       active = false;
+      window.removeEventListener('online', syncScannerStatus);
+      window.removeEventListener('offline', syncScannerStatus);
       void controller.release();
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current);
       }
     };
   }, []);
+
+  async function handlePrepareOfflineScanner() {
+    setScannerError(null);
+    setScannerStatus('preparing');
+    setScannerProgress({ loaded: 0, total: 5 });
+    try {
+      await defaultScannerAdapter.prepareOfflineAssets((loaded, total) => {
+        setScannerProgress({ loaded, total });
+      });
+      setScannerStatus('ready');
+      showToast('Scanner OCR pronto per uso offline!');
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : 'Download risorse OCR non riuscito.';
+      setScannerError(msg);
+      const nextStatus = await defaultScannerAdapter.getStatus();
+      setScannerStatus(nextStatus);
+    } finally {
+      setScannerProgress(null);
+    }
+  }
 
   async function persistState(nextCards: CardMeta[], nextGame: GameState) {
     const res = await defaultStorage.saveAll(nextCards, nextGame);
@@ -270,6 +309,10 @@ export function App() {
         onToggleSound={() => setSoundEnabled((prev) => !prev)}
         onToggleLockCardOrder={() => setLockCardOrder((prev) => !prev)}
         onOpenShareQr={() => setShareQrOpen(true)}
+        scannerStatus={scannerStatus}
+        scannerProgress={scannerProgress}
+        scannerError={scannerError}
+        onPrepareOfflineScanner={handlePrepareOfflineScanner}
       />
 
       <CardEditor

@@ -4,6 +4,11 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  server: {
+    host: true,
+    port: 5173,
+    strictPort: true,
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -14,6 +19,24 @@ export default defineConfig({
         clientsClaim: true,
         skipWaiting: true,
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        globIgnores: ['ocr/**'],
+        runtimeCaching: [
+          {
+            urlPattern: /\/ocr\/.*/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'tombola-ocr-assets-v1',
+              rangeRequests: true,
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+              expiration: {
+                maxEntries: 10,
+                maxAgeSeconds: 60 * 60 * 24 * 180,
+              },
+            },
+          },
+        ],
       },
       manifest: {
         name: 'Tombola Segnaposto',

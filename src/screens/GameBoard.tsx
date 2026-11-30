@@ -8,6 +8,7 @@ import {
   type GameState,
   type PrizeType,
 } from '../engine/types.ts';
+import type { ScannerStatus } from '../scanner/types.ts';
 
 interface GameBoardProps {
   cards: CardMeta[];
@@ -17,6 +18,10 @@ interface GameBoardProps {
   lockCardOrder: boolean;
   storageWarning: string | null;
   toastMessage: string | null;
+  scannerStatus: ScannerStatus;
+  scannerProgress: { loaded: number; total: number } | null;
+  scannerError: string | null;
+  onPrepareOfflineScanner: () => Promise<void> | void;
   onAddCard: () => void;
   onEditCard: (card: CardMeta) => void;
   onRenameCard: (cardId: string, newLabel: string) => void;
@@ -44,6 +49,10 @@ export function GameBoard({
   lockCardOrder,
   storageWarning,
   toastMessage,
+  scannerStatus,
+  scannerProgress,
+  scannerError,
+  onPrepareOfflineScanner,
   onAddCard,
   onEditCard,
   onRenameCard,
@@ -475,12 +484,57 @@ export function GameBoard({
             />
           </label>
 
-          <div className="rounded-xl border border-stone-200 bg-stone-100 p-3 text-xs text-stone-700">
-            <p className="font-bold text-stone-900">Prepara scanner offline (Milestone 2)</p>
-            <p className="mt-0.5">
-              Il lettore OCR da fotocamera è previsto nella Milestone 2 dopo lo Spike su foto
-              reali. In questa versione usi il mini-picker per decina con foto riferimento.
-            </p>
+          <div className="rounded-xl border border-stone-200 bg-white p-3 text-xs text-stone-700">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="font-bold text-stone-900">Scanner OCR Offline (PaddleOCR)</p>
+                <p className="mt-0.5 text-stone-600">
+                  {scannerStatus === 'ready'
+                    ? 'Pronto offline (modello ~10 MB in cache locale).'
+                    : scannerStatus === 'preparing'
+                      ? `Scaricamento in corso (${scannerProgress?.loaded ?? 0}/${scannerProgress?.total ?? 5})...`
+                      : scannerStatus === 'offline_unprepared'
+                        ? 'Offline non preparato: usa il mini-picker o collegati per scaricare.'
+                        : 'Scarica in anticipo (~10 MB gzip) per scansionare cartelle anche senza rete.'}
+                </p>
+              </div>
+              <span
+                className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                  scannerStatus === 'ready'
+                    ? 'bg-emerald-100 text-emerald-900'
+                    : scannerStatus === 'offline_unprepared'
+                      ? 'bg-amber-100 text-amber-900'
+                      : 'bg-stone-100 text-stone-700'
+                }`}
+              >
+                {scannerStatus === 'ready'
+                  ? 'Pronto offline'
+                  : scannerStatus === 'preparing'
+                    ? 'Preparazione...'
+                    : scannerStatus === 'offline_unprepared'
+                      ? 'Non pronto'
+                      : 'Da scaricare'}
+              </span>
+            </div>
+
+            {scannerError && (
+              <p className="mt-2 rounded-lg bg-red-50 px-2.5 py-1.5 font-medium text-red-900">
+                {scannerError}
+              </p>
+            )}
+
+            <button
+              type="button"
+              disabled={scannerStatus === 'preparing'}
+              onClick={() => void onPrepareOfflineScanner()}
+              className="mt-2.5 w-full rounded-xl border border-stone-300 bg-[#FAF6EF] px-3 py-2 text-xs font-extrabold text-[#1C1917] hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {scannerStatus === 'ready'
+                ? 'Aggiorna / Verifica cache scanner offline'
+                : scannerStatus === 'preparing'
+                  ? 'Scaricamento risorse OCR...'
+                  : 'Prepara scanner offline'}
+            </button>
           </div>
         </div>
       </ModalDialog>

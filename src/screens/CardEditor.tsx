@@ -1,10 +1,12 @@
 import { useEffect, useId, useMemo, useState } from 'react';
+import { CardScannerModal } from '../components/CardScannerModal.tsx';
 import { DecadePicker } from '../components/DecadePicker.tsx';
 import { ModalDialog } from '../components/ModalDialog.tsx';
 import { createEmptyGrid, type CardGrid, type CardMeta } from '../engine/types.ts';
 import { validateCardGrid } from '../engine/validator.ts';
 import { downscalePhoto, useCardPhotoUrl } from '../media/photo.ts';
-import type { CardScannerAdapter } from '../scanner/types.ts';
+import { defaultScannerAdapter } from '../scanner/paddleAdapter.ts';
+import type { CardScannerAdapter, CardScanResult } from '../scanner/types.ts';
 
 export interface CardEditorSavePayload {
   id?: string;
@@ -31,6 +33,7 @@ export function CardEditor({
   open,
   editingCard,
   defaultLabel,
+  scannerAdapter = defaultScannerAdapter,
   onSave,
   onClose,
 }: CardEditorProps) {
@@ -48,6 +51,10 @@ export function CardEditor({
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [processingPhoto, setProcessingPhoto] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [reviewCells, setReviewCells] = useState<Set<string>>(() => new Set());
+  const [cellCrops, setCellCrops] = useState<Record<string, string>>({});
+  const [scanSummary, setScanSummary] = useState<string | null>(null);
 
   const existingPhotoUrl = useCardPhotoUrl(
     open && editingCard && photoAction === 'keep' ? editingCard.id : null,
@@ -64,6 +71,10 @@ export function CardEditor({
     setPhotoError(null);
     setProcessingPhoto(false);
     setSaving(false);
+    setScannerOpen(false);
+    setReviewCells(new Set());
+    setCellCrops({});
+    setScanSummary(null);
   }, [open, editingCard, defaultLabel]);
 
   useEffect(() => {
@@ -119,6 +130,45 @@ export function CardEditor({
     setNewPhotoBlob(undefined);
     setPhotoAction('remove');
     setPhotoError(null);
+    setCellCrops({});
+    setReviewCells(new Set());
+    setScanSummary(null);
+  }
+
+  function handleScanComplete(result: CardScanResult, scannedPhotoBlob: Blob) {
+    setGrid(cloneGrid(result.grid));
+    setNewPhotoBlob(scannedPhotoBlob);
+    setPhotoAction('replace');
+    setPhotoError(null);
+    setCellCrops(result.cellCrops ?? {});
+
+    const nextReview = new Set<string>();
+    let recognizedCount = 0;
+    for (const cell of result.cells) {
+      if (cell.value !== null) recognizedCount++;
+      if (cell.needsReview) nextReview.add(`${cell.row}-${cell.col}`);
+    }
+    setReviewCells(nextReview);
+
+    const seconds = (result.durationMs / 1000).toFixed(1);
+    setScanSummary(
+      `Scansione completata (${seconds}s): ${recognizedCount} numeri rilevati${
+        nextReview.size > 0
+          ? ` · ${nextReview.size} ${nextReview.size === 1 ? 'cella gialla da verificare' : 'celle gialle da verificare'}.`
+          : '.'
+      }`,
+    );
+    setScannerOpen(false);
+  }
+
+  function handleScanManualFallback(capturedBlob: Blob, warningMessage?: string) {
+    setNewPhotoBlob(capturedBlob);
+    setPhotoAction('replace');
+    setPhotoError(warningMessage ?? null);
+    setCellCrops({});
+    setReviewCells(new Set());
+    setScanSummary(null);
+    setScannerOpen(false);
   }
 
   function handleCellSelect(value: number | null) {
@@ -127,6 +177,13 @@ export function CardEditor({
     setGrid((prev) => {
       const next = cloneGrid(prev);
       next[row][col] = value;
+      return next;
+    });
+    setReviewCells((prev) => {
+      const key = `${row}-${col}`;
+      if (!prev.has(key)) return prev;
+      const next = new Set(prev);
+      next.delete(key);
       return next;
     });
     setActiveCell(null);
@@ -194,7 +251,14 @@ export function CardEditor({
                 Ridimensionata in locale a max 1200 px per la verifica al tabelloniere.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setScannerOpen(true)}
+                className="inline-flex items-center justify-center rounded-xl bg-[#B91C1C] px-3 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#991B1B]"
+              >
+                Scansiona con OCR
+              </button>
               <label
                 htmlFor={fileInputId}
                 className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-stone-300 bg-[#FAF6EF] px-3 py-2 text-xs font-bold text-[#1C1917] hover:bg-stone-100"
@@ -220,6 +284,12 @@ export function CardEditor({
               )}
             </div>
           </div>
+
+          {scanSummary && (
+            <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-950">
+              {scanSummary}
+            </p>
+          )}
 
           {photoError && (
             <p className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-900">
@@ -252,21 +322,26 @@ export function CardEditor({
           >
             <div className="grid min-w-[300px] grid-cols-9 gap-1">
               {grid.map((row, rowIndex) =>
-                row.map((cell, colIndex) => (
-                  <button
-                    key={`${rowIndex}-${colIndex}`}
-                    type="button"
-                    aria-label={`Riga ${rowIndex + 1} colonna ${colIndex + 1}: ${cell ?? 'vuota'}`}
-                    onClick={() => setActiveCell({ row: rowIndex, col: colIndex })}
-                    className={`flex aspect-square min-h-10 items-center justify-center rounded-lg border text-sm font-extrabold transition sm:text-base ${
-                      cell !== null
-                        ? 'border-[#B91C1C]/40 bg-[#FAF6EF] text-[#1C1917] hover:border-[#B91C1C]'
-                        : 'border-dashed border-stone-300 bg-stone-50 text-stone-400 hover:border-stone-400 hover:bg-stone-100'
-                    }`}
-                  >
-                    {cell ?? '·'}
-                  </button>
-                )),
+                row.map((cell, colIndex) => {
+                  const needsReview = reviewCells.has(`${rowIndex}-${colIndex}`);
+                  return (
+                    <button
+                      key={`${rowIndex}-${colIndex}`}
+                      type="button"
+                      aria-label={`Riga ${rowIndex + 1} colonna ${colIndex + 1}: ${cell ?? 'vuota'}${needsReview ? ' (da verificare)' : ''}`}
+                      onClick={() => setActiveCell({ row: rowIndex, col: colIndex })}
+                      className={`flex aspect-square min-h-10 items-center justify-center rounded-lg border text-sm font-extrabold transition sm:text-base ${
+                        needsReview
+                          ? 'border-amber-500 bg-amber-100 text-amber-950 ring-2 ring-amber-300 hover:bg-amber-200'
+                          : cell !== null
+                            ? 'border-[#B91C1C]/40 bg-[#FAF6EF] text-[#1C1917] hover:border-[#B91C1C]'
+                            : 'border-dashed border-stone-300 bg-stone-50 text-stone-400 hover:border-stone-400 hover:bg-stone-100'
+                      }`}
+                    >
+                      {cell ?? '·'}
+                    </button>
+                  );
+                }),
               )}
             </div>
           </div>
@@ -322,10 +397,19 @@ export function CardEditor({
           colIndex={activeCell.col}
           currentValue={grid[activeCell.row][activeCell.col]}
           usedNumbersOnCard={usedNumbersOnCard}
+          cellCropUrl={cellCrops[`${activeCell.row}-${activeCell.col}`]}
           onSelect={handleCellSelect}
           onClose={() => setActiveCell(null)}
         />
       )}
+
+      <CardScannerModal
+        open={scannerOpen}
+        scannerAdapter={scannerAdapter}
+        onScanComplete={handleScanComplete}
+        onManualFallback={handleScanManualFallback}
+        onClose={() => setScannerOpen(false)}
+      />
     </ModalDialog>
   );
 }

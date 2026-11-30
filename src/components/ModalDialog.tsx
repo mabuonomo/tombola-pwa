@@ -38,8 +38,10 @@ export function ModalDialog({
     }
   }, [open]);
 
-  function handleClose() {
+  function handleClose(e: React.SyntheticEvent<HTMLDialogElement>) {
+    e.stopPropagation();
     const dialog = ref.current;
+    if (e.target !== dialog) return;
     if (dialog) {
       dialog.returnValue = '';
     }

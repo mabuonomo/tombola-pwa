@@ -8,3 +8,6 @@ playwright/.cache
 .env
 .env.*
 *.local
+public/ocr/ort.wasm.min.mjs
+public/ocr/ort-wasm-*.mjs
+public/ocr/ort-wasm-*.wasm
